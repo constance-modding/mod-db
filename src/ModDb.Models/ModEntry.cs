@@ -10,6 +10,7 @@ public sealed record ModEntry
     public IReadOnlyList<string> Tags { get; init; } = [];
     public bool Required { get; init; }
     public bool Hidden { get; init; }
+    public string? Icon { get; init; }
     public PinnedSource? Pinned { get; init; }
 }
 
@@ -22,4 +23,5 @@ public sealed record PinnedSource
     public required string Version { get; init; }
     public required string Url { get; init; }
     public string? GameVersion { get; init; }
+    public string? Icon { get; init; }
 }

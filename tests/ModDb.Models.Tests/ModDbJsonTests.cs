@@ -120,6 +120,17 @@ public class ModDbJsonTests
     }
 
     [Fact]
+    public void Entry_and_pinned_icon_roundtrip()
+    {
+        ModEntry entry = ModDbJson.DeserializeModEntry(
+            """{"id":"bepinex","repo":"BepInEx/BepInEx","icon":"https://example.test/e.png","pinned":{"name":"B","author":"B","description":"d","version":"1.0.0","url":"https://example.test/b.zip","icon":"https://example.test/p.png"}}""");
+
+        Assert.Equal("https://example.test/e.png", entry.Icon);
+        Assert.Equal("https://example.test/p.png", entry.Pinned!.Icon);
+        Assert.Equal("https://example.test/e.png", ModDbJson.DeserializeModEntry(ModDbJson.SerializeModEntry(entry)).Icon);
+    }
+
+    [Fact]
     public void Entry_with_pinned_source_roundtrips()
     {
         var entry = new ModEntry

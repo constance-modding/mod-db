@@ -259,7 +259,7 @@ internal static class BuildCommand
             }
         }
 
-        await RefreshIconAsync(previousMod, iconPath, http, cancellationToken);
+        await RefreshIconAsync(entry, previousMod, iconPath, http, errors, cancellationToken);
 
         return new BuildOutcome(new DatabaseMod
         {
@@ -587,7 +587,7 @@ internal static class BuildCommand
 
         if (!File.Exists(iconPath))
         {
-            await RefreshIconAsync(previousMod, iconPath, http, cancellationToken);
+            await RefreshIconAsync(entry, previousMod, iconPath, http, errors, cancellationToken);
 
             if (previousMod?.Icon is not null && !File.Exists(iconPath))
             {
@@ -816,10 +816,10 @@ internal static class BuildCommand
         List<string> errors,
         CancellationToken cancellationToken)
     {
-        await RefreshIconAsync(previous, iconPath, http, cancellationToken);
+        var allErrors = new List<string>(errors);
+        await RefreshIconAsync(entry, previous, iconPath, http, allErrors, cancellationToken);
 
         string iconsDirectory = Path.GetDirectoryName(Path.GetFullPath(iconPath))!;
-        var allErrors = new List<string>(errors);
         var kept = new List<DatabaseModVersion>();
         foreach (DatabaseModVersion version in previous.Versions)
         {
@@ -852,14 +852,44 @@ internal static class BuildCommand
     }
 
     private static async Task RefreshIconAsync(
+        ModEntry entry,
         DatabaseMod? previousMod,
         string iconPath,
         HttpClient http,
+        List<string> errors,
         CancellationToken cancellationToken)
     {
         if (File.Exists(iconPath))
         {
             return;
+        }
+
+        string? entryIcon = entry.Pinned?.Icon ?? entry.Icon;
+        if (!string.IsNullOrWhiteSpace(entryIcon))
+        {
+            try
+            {
+                byte[]? bytes = await ModZip.FetchBytesAsync(http, entryIcon, ModZip.MaxIconBytes, cancellationToken);
+                if (bytes is null)
+                {
+                    errors.Add($"icon {entryIcon} not found (404).");
+                }
+                else if (!ModZip.IsPng(bytes))
+                {
+                    errors.Add($"icon {entryIcon} is not a PNG.");
+                }
+                else
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(iconPath))!);
+                    await File.WriteAllBytesAsync(iconPath, bytes, cancellationToken);
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or
+                InvalidDataException or UnauthorizedAccessException && !cancellationToken.IsCancellationRequested)
+            {
+                errors.Add($"icon {entryIcon} download failed ({ex.Message}).");
+            }
         }
 
         if (previousMod?.Icon is not null &&

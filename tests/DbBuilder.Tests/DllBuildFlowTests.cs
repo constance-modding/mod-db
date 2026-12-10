@@ -126,6 +126,47 @@ public sealed class DllBuildFlowTests : IDisposable
         Assert.Contains(outcome.Errors, e => e.Contains("version dropped"));
     }
 
+    private const string IconUrl = "https://example.test/icon.png";
+
+    [Fact]
+    public async Task KeepPrevious_PublishesTheEntryIconWhenItIsAPng()
+    {
+        (DatabaseMod previous, byte[] previousZip) = PreviousMod();
+        _stub.Serve(PackageUrl, previousZip);
+        _stub.Serve(IconUrl, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+        string iconPath = Path.Combine(IconsDirectory, $"{Id}.png");
+
+        BuildOutcome outcome = await BuildCommand.KeepPreviousAsync(
+            previous, Entry with { Icon = IconUrl }, iconPath, new HttpClient(_stub), [], CancellationToken.None);
+
+        Assert.Empty(outcome.Errors);
+        Assert.True(File.Exists(iconPath));
+        Assert.NotNull(outcome.Mod!.Icon);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task KeepPrevious_ReportsAnEntryIconThatIsMissingOrNotAPng(bool servedAsText)
+    {
+        (DatabaseMod previous, byte[] previousZip) = PreviousMod();
+        _stub.Serve(PackageUrl, previousZip);
+        if (servedAsText)
+        {
+            _stub.Serve(IconUrl, Encoding.UTF8.GetBytes("not a png"));
+        }
+
+        string iconPath = Path.Combine(IconsDirectory, $"{Id}.png");
+
+        BuildOutcome outcome = await BuildCommand.KeepPreviousAsync(
+            previous, Entry with { Icon = IconUrl }, iconPath, new HttpClient(_stub), [], CancellationToken.None);
+
+        Assert.Contains(outcome.Errors, e => e.Contains(IconUrl));
+        Assert.NotNull(outcome.Mod);
+        Assert.Null(outcome.Mod.Icon);
+        Assert.False(File.Exists(iconPath));
+    }
+
     [Fact]
     public async Task KeepPrevious_KeepsVersionsWhosePackageIsCarried()
     {

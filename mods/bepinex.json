@@ -4,6 +4,7 @@
   "tags": [ "library", "loader" ],
   "required": true,
   "hidden": false,
+  "icon": "https://raw.githubusercontent.com/BepInEx/BepInEx/master/assets/logos/logo.png",
   "pinned": {
     "name": "BepInEx",
     "author": "BepInEx",

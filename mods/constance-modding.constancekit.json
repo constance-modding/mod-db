@@ -3,5 +3,6 @@
   "repo": "constance-modding/ConstanceKit",
   "tags": [ "library", "core" ],
   "required": true,
-  "hidden": false
+  "hidden": false,
+  "icon": "https://raw.githubusercontent.com/constance-modding/ConstanceKit/main/icon.png"
 }

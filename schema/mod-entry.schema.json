@@ -33,6 +33,12 @@
       "description": "Hidden entries are excluded from the default manager listing.",
       "default": false
     },
+    "icon": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Absolute https URL of a PNG (at most 1 MB). Used when the latest release zip has no icon.png."
+    },
     "pinned": {
       "type": "object",
       "description": "For mods not distributed as GitHub releases: pin a fixed download instead of a repository lookup.",
@@ -50,6 +56,12 @@
           "type": "string",
           "format": "uri",
           "description": "Direct download URL of the zip."
+        },
+        "icon": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "Absolute https URL of a PNG (at most 1 MB). Takes precedence over the entry-level icon; used when the pinned zip has no icon.png."
         },
         "gameVersion": {
           "type": "string",

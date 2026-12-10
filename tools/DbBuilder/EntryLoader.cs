@@ -74,6 +74,12 @@ internal static class EntryLoader
                     continue;
                 }
 
+                if (!IsValidIcon(entry.Icon))
+                {
+                    errors.Add(new EntryError(fileName, $"icon '{entry.Icon}' is not an absolute https URL."));
+                    continue;
+                }
+
                 if (entry.Pinned is not null)
                 {
                     string? pinnedError = ValidatePinned(entry.Pinned);
@@ -103,6 +109,10 @@ internal static class EntryLoader
         return new EntryLoadResult(entries, errors);
     }
 
+    private static bool IsValidIcon(string? icon) =>
+        icon is null ||
+        (Uri.TryCreate(icon, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps);
+
     private static string? ValidatePinned(PinnedSource pinned)
     {
         if (string.IsNullOrWhiteSpace(pinned.Name))
@@ -123,6 +133,11 @@ internal static class EntryLoader
         if (string.IsNullOrWhiteSpace(pinned.Description))
         {
             return "pinned.description is required.";
+        }
+
+        if (!IsValidIcon(pinned.Icon))
+        {
+            return $"pinned.icon '{pinned.Icon}' is not an absolute https URL.";
         }
 
         if (string.IsNullOrWhiteSpace(pinned.Url) ||

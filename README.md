@@ -52,6 +52,12 @@ The preferred route is a pull request:
    - `tags` are free-form search tags.
    - `required` marks mods the manager must install (BepInEx, ConstanceKit).
    - `hidden` excludes an entry from the default listing.
+   - `icon` (optional) is an absolute https URL of a PNG (at most 1 MB). It is
+     the fallback used only when the latest release zip has no `icon.png`
+     (zip icon first, then this URL, then the previously published icon).
+     DbBuilder downloads it and republishes it as `icons/<id>.png`. A missing,
+     oversized or non-PNG file is reported in the build summary and the build
+     still succeeds.
 
 2. Do **not** copy name, author, description or dependencies into the entry:
    they are read from `manifest.json` (inside the release zip, or at the
@@ -117,10 +123,15 @@ the `pinned` object instead of a repository lookup:
     "description": "...",
     "version": "5.4.23+6",
     "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
-    "gameVersion": "*"
+    "gameVersion": "*",
+    "icon": "https://example.test/logo.png"
   }
 }
 ```
+
+`pinned.icon` has the same meaning as the entry-level `icon` and wins over
+it when both are set (a pinned zip has no release to carry an icon, so the
+official logo URL is usually declared here or at the entry level).
 
 Note the BepInEx version: the official release is named `5.4.23.6`, whose four
 numeric parts are not valid SemVer. The index stores it as `5.4.23+6`, which is
