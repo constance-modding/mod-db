@@ -1,0 +1,10 @@
+{
+  "id": "community.constance.debugmenu",
+  "repo": "TheBigChicken85/ConstanceDebugMod",
+  "tags": [
+    "debug",
+    "tools"
+  ],
+  "required": false,
+  "hidden": false
+}
