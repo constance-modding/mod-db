@@ -1,0 +1,15 @@
+{
+  "id": "bepinex",
+  "repo": "BepInEx/BepInEx",
+  "tags": [ "library", "loader" ],
+  "required": true,
+  "hidden": false,
+  "pinned": {
+    "name": "BepInEx",
+    "author": "BepInEx",
+    "description": "The framework every Constance mod runs on. Pinned to the official release tested with the game.",
+    "version": "5.4.23+6",
+    "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
+    "gameVersion": "*"
+  }
+}

@@ -1,0 +1,58 @@
+name: build-database
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types: [mod-released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build database
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >
+          dotnet run --project tools/DbBuilder -c Release -p:TreatWarningsAsErrors=false --
+          build --entries mods --out site
+          --previous https://constance-modding.github.io/mod-db/database.json
+
+      - name: Publish schemas
+        run: mkdir -p site/schema && cp schema/*.schema.json site/schema/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

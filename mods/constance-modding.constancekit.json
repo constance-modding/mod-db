@@ -1,0 +1,7 @@
+{
+  "id": "constance-modding.constancekit",
+  "repo": "constance-modding/ConstanceKit",
+  "tags": [ "library", "core" ],
+  "required": true,
+  "hidden": false
+}

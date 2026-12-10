@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/ModDb.Models/ModDb.Models.csproj" />
+  <Project Path="tools/DbBuilder/DbBuilder.csproj" />
+  <Project Path="tests/ModDb.Models.Tests/ModDb.Models.Tests.csproj" />
+  <Project Path="tests/DbBuilder.Tests/DbBuilder.Tests.csproj" />
+</Solution>

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constance-modding.github.io/mod-db/schema/mod-entry.schema.json",
+  "title": "Mod entry",
+  "description": "A mods/<id>.json entry in the mod-db repository. The file name is the mod id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "id", "repo" ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Mod id, the BepInPlugin GUID. Must match the file name.",
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "repo": {
+      "type": "string",
+      "description": "GitHub repository as owner/name.",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "tags": {
+      "type": "array",
+      "description": "Free-form search tags.",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "required": {
+      "type": "boolean",
+      "description": "Required mods (BepInEx, ConstanceKit) are installed automatically by the manager.",
+      "default": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "description": "Hidden entries are excluded from the default manager listing.",
+      "default": false
+    },
+    "pinned": {
+      "type": "object",
+      "description": "For mods not distributed as GitHub releases: pin a fixed download instead of a repository lookup.",
+      "additionalProperties": false,
+      "required": [ "name", "author", "description", "version", "url" ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "version": {
+          "type": "string",
+          "description": "Version string, strict SemVer 2.0.0. BepInEx 5.4.23.6 is stored as 5.4.23+6: build metadata is valid SemVer but ignored in precedence, so pinned updates must be detected by sha256 or full version string mismatch, not by version comparison."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Direct download URL of the zip."
+        },
+        "gameVersion": {
+          "type": "string",
+          "description": "Game version range, npm syntax (e.g. \"*\", \">=1.0.0\")."
+        }
+      }
+    }
+  }
+}

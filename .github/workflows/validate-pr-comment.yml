@@ -1,0 +1,66 @@
+name: validate-pr-comment
+
+on:
+  workflow_run:
+    workflows: [validate-pr]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+  actions: read
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download validation artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: validate-summary
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Post summary as PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('pr-number.txt')) {
+              core.info('No PR number file produced, skipping the comment.');
+              return;
+            }
+            const prNumber = fs.readFileSync('pr-number.txt', 'utf8').trim();
+            if (!/^\d+$/.test(prNumber)) {
+              core.info(`Invalid PR number '${prNumber}', skipping the comment.`);
+              return;
+            }
+            if (!fs.existsSync('validate-summary.md')) {
+              core.info('No summary file produced, skipping the comment.');
+              return;
+            }
+            const marker = '<!-- mod-db-validate-pr -->';
+            const body = marker + '\n' + fs.readFileSync('validate-summary.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = Number(prNumber);
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }

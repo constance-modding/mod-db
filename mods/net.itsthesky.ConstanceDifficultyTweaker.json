@@ -1,0 +1,7 @@
+{
+  "id": "net.itsthesky.ConstanceDifficultyTweaker",
+  "repo": "constance-modding/ConstanceDifficultyTweaker",
+  "tags": [ "gameplay", "difficulty" ],
+  "required": false,
+  "hidden": false
+}

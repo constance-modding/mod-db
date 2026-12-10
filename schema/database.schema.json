@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constance-modding.github.io/mod-db/schema/database.schema.json",
+  "title": "Mod database",
+  "description": "The generated database.json published on GitHub Pages.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [ "schemaVersion", "generatedAt", "mods" ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "description": "Database schema version. Managers refuse databases newer than the schema they know.",
+      "minimum": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp of the build."
+    },
+    "mods": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/mod" }
+    }
+  },
+  "$defs": {
+    "mod": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [ "id", "name", "author", "repo", "tags", "required", "hidden", "downloads", "versions" ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "name": { "type": "string" },
+        "author": { "type": "string" },
+        "description": { "type": [ "string", "null" ] },
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "icon": {
+          "type": [ "string", "null" ],
+          "description": "Absolute URL of the extracted icon, or null."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "required": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "pinned": {
+          "type": "boolean",
+          "description": "True when the mod is installed from a pinned URL instead of GitHub releases. For pinned mods, updates are detected by sha256 or full version string mismatch, not by SemVer precedence (build metadata is ignored there)."
+        },
+        "downloads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of GitHub release asset download counts."
+        },
+        "versions": {
+          "type": "array",
+          "description": "All known versions, newest first.",
+          "items": { "$ref": "#/$defs/version" }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [ "version", "url", "sha256", "size", "publishedAt" ],
+      "properties": {
+        "version": { "type": "string" },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gameVersion": {
+          "type": [ "string", "null" ]
+        },
+        "dependencies": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Za-z0-9_.-]+$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

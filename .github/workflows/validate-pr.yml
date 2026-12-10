@@ -1,0 +1,52 @@
+name: validate-pr
+
+on:
+  pull_request:
+    paths:
+      - "mods/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Validate changed entries
+        id: validate
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -t changed < <(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}" -- 'mods/*.json')
+          echo "changed files: ${changed[*]}"
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "No mod entries changed; nothing to validate." | tee validate-summary.md
+            exit 0
+          fi
+          dotnet run --project tools/DbBuilder -c Release -p:TreatWarningsAsErrors=false -- validate --entries mods --files "${changed[@]}" --summary validate-summary.md
+
+      - name: Write PR number
+        run: echo "${{ github.event.pull_request.number }}" > pr-number.txt
+
+      - name: Upload validation summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validate-summary
+          path: |
+            validate-summary.md
+            pr-number.txt
+          if-no-files-found: warn
+
+      - name: Fail when validation failed
+        if: steps.validate.outcome == 'failure'
+        run: exit 1

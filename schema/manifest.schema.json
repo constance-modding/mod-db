@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://constance-modding.github.io/mod-db/schema/manifest.schema.json",
+  "title": "Mod manifest",
+  "description": "The manifest.json at the root of a mod zip.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [ "id", "name", "author", "version" ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable mod identifier, the BepInPlugin GUID. Used as the key in the index, profiles and library saves.",
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name shown in the manager.",
+      "minLength": 1
+    },
+    "author": {
+      "type": "string",
+      "description": "Author or team name.",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "description": "Mod version, strict SemVer 2.0.0. Must match the release tag (without the v prefix).",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description shown in the manager."
+    },
+    "gameVersion": {
+      "type": "string",
+      "description": "Game version range this mod supports, npm range syntax (e.g. \">=1.0.0\")."
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "Mod id to SemVer range dependencies, resolved by the manager before install.",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_.-]+$" },
+      "additionalProperties": { "type": "string" },
+      "default": {}
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "Mod ids that cannot be installed together with this one.",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      },
+      "default": []
+    },
+    "repo": {
+      "type": "string",
+      "description": "Source repository URL or owner/name shorthand."
+    }
+  }
+}

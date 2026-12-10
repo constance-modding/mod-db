@@ -1,0 +1,50 @@
+name: Add my mod
+description: Request indexing of your mod in the Constance mod manager.
+title: "[add-mod] "
+labels:
+  - mod-entry
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for wanting your mod indexed!
+
+        The preferred route is a **pull request** adding `mods/<mod-id>.json`
+        (see the [README](https://github.com/constance-modding/mod-db/blob/main/README.md#add-your-mod)): you get an
+        instant validation comment on your PR and the mod appears in the index
+        as soon as it is merged.
+
+        Use this form only if you cannot open a pull request; a maintainer will
+        open the PR for you.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL
+      description: The GitHub repository of your mod, in owner/name format or as a full URL.
+      placeholder: https://github.com/you/YourMod
+    validations:
+      required: true
+  - type: input
+    id: mod-id
+    attributes:
+      label: Mod id
+      description: The mod id, i.e. the `[BepInPlugin]` GUID. It must match the `id` in the `manifest.json` of your releases and be used as the `mods/<id>.json` file name.
+      placeholder: net.example.YourMod
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Comma-separated search tags (optional).
+      placeholder: gameplay, difficulty
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: My releases are tagged `vX.Y.Z` and each zip contains a valid `manifest.json` (see `schema/manifest.schema.json`) whose `id` matches the mod id and whose `version` matches the tag.
+          required: true
+        - label: My release zip contains an `icon.png` (256x256) at its root.
+        - label: I read the README and know that a pull request is the preferred route.
+          required: true
