@@ -19,6 +19,9 @@ internal sealed record BuildCacheEntry
     [JsonPropertyName("size")]
     public long Size { get; init; }
 
+    [JsonPropertyName("sourceCommit")]
+    public string? SourceCommit { get; init; }
+
     [JsonPropertyName("error")]
     public string? Error { get; init; }
 }

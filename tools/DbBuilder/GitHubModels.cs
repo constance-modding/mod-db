@@ -21,6 +21,21 @@ internal sealed record GitHubRelease
     public List<GitHubAsset> Assets { get; init; } = [];
 }
 
+internal sealed record GitHubTag
+{
+    [JsonPropertyName("name")]
+    public string Name { get; init; } = "";
+
+    [JsonPropertyName("commit")]
+    public GitHubTagCommit Commit { get; init; } = new();
+}
+
+internal sealed record GitHubTagCommit
+{
+    [JsonPropertyName("sha")]
+    public string Sha { get; init; } = "";
+}
+
 internal sealed record GitHubAsset
 {
     [JsonPropertyName("id")]

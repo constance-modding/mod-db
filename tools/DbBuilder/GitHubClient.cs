@@ -62,6 +62,34 @@ internal sealed class GitHubClient
         return releases;
     }
 
+    public async Task<Dictionary<string, string>> ListTagCommitsAsync(string repo, CancellationToken cancellationToken)
+    {
+        var commits = new Dictionary<string, string>(StringComparer.Ordinal);
+        string? url = $"{ApiBase}/repos/{repo}/tags?per_page={PageSize}&page=1";
+
+        while (url is not null)
+        {
+            using HttpResponseMessage response = await SendAsync(url, cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return commits;
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            List<GitHubTag>? batch = await ReadAsync<List<GitHubTag>>(response, cancellationToken);
+            foreach (GitHubTag tag in batch ?? [])
+            {
+                commits[tag.Name] = tag.Commit.Sha;
+            }
+
+            url = GetNextPageUrl(response);
+        }
+
+        return commits;
+    }
+
     public async Task<bool> RepoExistsAsync(string repo, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await SendAsync($"{ApiBase}/repos/{repo}", cancellationToken);

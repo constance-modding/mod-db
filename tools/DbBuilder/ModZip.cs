@@ -36,6 +36,33 @@ internal static class ModZip
         await CopyCappedAsync(source, destination, MaxZipBytes, cancellationToken);
     }
 
+    public static async Task<byte[]?> FetchBytesAsync(HttpClient http, string url, long maxBytes, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        if (response.Content.Headers.ContentLength is { } declared && declared > maxBytes)
+        {
+            throw new InvalidDataException($"The file declares a size above the {maxBytes} bytes cap.");
+        }
+
+        await using Stream source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        int capacity = (int)Math.Min(response.Content.Headers.ContentLength ?? 0, maxBytes);
+        var buffer = new MemoryStream(capacity);
+        await CopyCappedAsync(source, buffer, maxBytes, cancellationToken);
+        return buffer.TryGetBuffer(out ArraySegment<byte> segment) && segment.Count == segment.Array!.Length
+            ? segment.Array
+            : buffer.ToArray();
+    }
+
+    public static bool IsPng(byte[] data) =>
+        data.Length >= PngSignature.Length && data.AsSpan(0, PngSignature.Length).SequenceEqual(PngSignature);
+
     public static async Task<bool> TryDownloadAsync(HttpClient http, string url, string destinationPath, CancellationToken cancellationToken)
     {
         try
@@ -108,8 +135,7 @@ internal static class ModZip
             icon = ReadCapped(stream, MaxIconBytes);
         }
 
-        if (icon.Length < PngSignature.Length ||
-            !icon.AsSpan(0, PngSignature.Length).SequenceEqual(PngSignature))
+        if (!IsPng(icon))
         {
             return false;
         }

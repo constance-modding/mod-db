@@ -143,12 +143,24 @@ internal static class ValidateCommand
             return new EntryValidationResult(entry.Id, entry.Repo, false, errors);
         }
 
-        GitHubAsset? asset = latest.Assets
-            .FirstOrDefault(a => a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+        ReleaseSource source = ReleaseSource.Select(latest);
+
+        if (source.Error is not null)
+        {
+            errors.Add($"latest release {latest.TagName} {source.Error}");
+            return new EntryValidationResult(entry.Id, entry.Repo, false, errors);
+        }
+
+        if (source.Dll is not null)
+        {
+            return await ValidateDllReleaseAsync(entry, latest, source.Dll, http, cancellationToken);
+        }
+
+        GitHubAsset? asset = source.Zip;
 
         if (asset is null)
         {
-            errors.Add($"latest release {latest.TagName} has no .zip asset.");
+            errors.Add($"latest release {latest.TagName} has no .zip asset and no single .dll asset.");
             return new EntryValidationResult(entry.Id, entry.Repo, false, errors);
         }
 
@@ -192,6 +204,38 @@ internal static class ValidateCommand
         }
 
         return new EntryValidationResult(entry.Id, entry.Repo, false, errors);
+    }
+
+    private static async Task<EntryValidationResult> ValidateDllReleaseAsync(
+        ModEntry entry,
+        GitHubRelease release,
+        GitHubAsset dll,
+        HttpClient http,
+        CancellationToken cancellationToken)
+    {
+        var errors = new List<string>();
+        var info = new List<string>();
+
+        try
+        {
+            if (!SemVersion.TryParse(ReleaseSource.VersionFromTag(release.TagName), out _))
+            {
+                errors.Add($"latest release {release.TagName}: the tag is not a valid SemVer version.");
+            }
+            else
+            {
+                DllPackageContent content = await DllPackage.LoadAsync(http, entry.Repo, release.TagName, dll, cancellationToken);
+                errors.AddRange(ReleaseSource.Validate(content.Manifest, entry.Id, release.TagName, release.Prerelease)
+                    .Select(e => $"latest release {release.TagName}: {e}"));
+                info.Add($"dll-only release {release.TagName}: built package sha256 {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content.Zip)).ToLowerInvariant()}, size {content.Zip.Length} bytes{(content.IconStatus == IconStatus.Ok ? "" : $", icon.png {content.IconStatus.ToString().ToLowerInvariant()}")}.");
+            }
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            errors.Add($"latest release {release.TagName}: {ex.Message}");
+        }
+
+        return new EntryValidationResult(entry.Id, entry.Repo, false, errors, info);
     }
 
     private static string BuildSummary(int checkedCount, int changedFilesCount, List<EntryValidationResult> results, List<EntryError> errors)
