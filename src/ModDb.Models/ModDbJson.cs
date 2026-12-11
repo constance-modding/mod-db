@@ -36,6 +36,21 @@ public static class ModDbJson
     public static string SerializeDatabaseModVersion(DatabaseModVersion version) =>
         Serialize(version, RelaxedContext.DatabaseModVersion, nameof(DatabaseModVersion));
 
+    public static string SerializeModMetaIndex(ModMetaIndex index) =>
+        Serialize(index, RelaxedContext.ModMetaIndex, nameof(ModMetaIndex));
+
+    public static string SerializeModMeta(ModMeta meta) =>
+        Serialize(meta, RelaxedContext.ModMeta, nameof(ModMeta));
+
+    public static ModMetaIndex DeserializeModMetaIndex(string json) =>
+        Deserialize(json, ModDbJsonContext.Default.ModMetaIndex, nameof(ModMetaIndex));
+
+    public static ModMetaIndex DeserializeModMetaIndex(Stream stream) =>
+        Deserialize(stream, ModDbJsonContext.Default.ModMetaIndex, nameof(ModMetaIndex));
+
+    public static ModMeta DeserializeModMeta(string json) =>
+        Deserialize(json, ModDbJsonContext.Default.ModMeta, nameof(ModMeta));
+
     public static ModManifest DeserializeModManifest(string json) =>
         Deserialize(json, ModDbJsonContext.Default.ModManifest, nameof(ModManifest));
 
@@ -119,6 +134,8 @@ public static class ModDbJson
 [JsonSerializable(typeof(ModDatabase))]
 [JsonSerializable(typeof(DatabaseMod))]
 [JsonSerializable(typeof(DatabaseModVersion))]
+[JsonSerializable(typeof(ModMetaIndex))]
+[JsonSerializable(typeof(ModMeta))]
 internal partial class ModDbJsonContext : JsonSerializerContext
 {
 }
