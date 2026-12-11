@@ -1,0 +1,7 @@
+{
+  "id": "net.itsthesky.ConstanceMapPlus",
+  "repo": "constance-modding/MapPlus",
+  "tags": [ "map", "qol" ],
+  "required": false,
+  "hidden": false
+}
